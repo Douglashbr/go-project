@@ -30,4 +30,5 @@ func (ur *UserRoutes) Routes(api fiber.Router) {
 	api.Get("/", middleware.AuthenticateUser, userHandler.GetUser)
 	api.Post("/", middleware.Validate[model.CreateUserDTO], userHandler.CreateUser)
 	api.Post("/signin", middleware.Validate[model.AuthUserDTO], authHandler.SignIn)
+	api.Put("/", middleware.Validate[model.UpdateUserDTO], middleware.AuthenticateUser, userHandler.UpdateUser)
 }

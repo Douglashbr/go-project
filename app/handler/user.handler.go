@@ -35,10 +35,10 @@ func (uh *UserHandler) GetUser(c fiber.Ctx) error {
 }
 
 func (uh *UserHandler) CreateUser(c fiber.Ctx) error {
-	var createUser *model.CreateUserDTO
+	var createUser model.CreateUserDTO
 	json.Unmarshal(c.Body(), &createUser)
 
-	user, err := uh.userService.CreateUser(createUser)
+	user, err := uh.userService.CreateUser(&createUser)
 	if err != nil {
 		c.Status(http.StatusBadRequest)
 		return c.JSON(map[string]string{"message": err.Error()})
@@ -46,4 +46,17 @@ func (uh *UserHandler) CreateUser(c fiber.Ctx) error {
 
 	c.Status(http.StatusCreated)
 	return c.JSON(user)
+}
+
+func (uh *UserHandler) UpdateUser(c fiber.Ctx) error {
+	var updateUser model.UpdateUserDTO
+	json.Unmarshal(c.BodyRaw(), &updateUser)
+
+	user, err := uh.userService.UpdateUser(updateUser)
+	if err != nil {
+		c.Status(http.StatusBadRequest)
+		return c.JSON(map[string]string{"message": err.Error()})
+	}
+
+	return c.Status(http.StatusOK).JSON(user)
 }

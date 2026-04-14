@@ -22,6 +22,13 @@ func (ur *UserRepository) GetAll() (*[]model.User, error) {
 	return &users, result.Error
 }
 
+func (ur *UserRepository) GetById(id string) (*model.User, error) {
+	var user model.User
+	result := ur.db.Where("id = ?", id).First(&user)
+
+	return &user, result.Error
+}
+
 func (ur *UserRepository) GetByEmail(email string) (*model.User, error) {
 	var user model.User
 	result := ur.db.Where("email = ?", email).First(&user)
@@ -40,4 +47,14 @@ func (ur *UserRepository) Create(userDTO *model.CreateUserDTO) (*model.User, err
 	result := ur.db.Create(&user)
 
 	return &user, result.Error
+}
+
+func (ur *UserRepository) Update(updateUser model.UpdateUserDTO) (model.User, error) {
+	result := ur.db.Model(&model.User{}).Where("id = ?", updateUser.ID).Updates(updateUser)
+	user, err := ur.GetById(updateUser.ID)
+	if err != nil {
+		return *user, err
+	}
+
+	return *user, result.Error
 }

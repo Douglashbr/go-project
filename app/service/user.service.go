@@ -53,6 +53,15 @@ func (us *UserService) GetUserByEmail(email string) (*model.User, error) {
 	return user, err
 }
 
+func (us *UserService) UpdateUser(updateUser model.UpdateUserDTO) (model.User, error) {
+	user, err := us.userRepository.Update(updateUser)
+	if err != nil {
+		return user, err
+	}
+
+	return user, err
+}
+
 func (us *UserService) SignIn(authUser model.AuthUserDTO) (adapter.TokenResponse, error) {
 	var result adapter.TokenResponse
 	user, err := us.GetUserByEmail(authUser.Email)
