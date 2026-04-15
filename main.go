@@ -5,6 +5,8 @@ import (
 	"log"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/cors"
+	"github.com/gofiber/fiber/v3/middleware/session"
 	"github.com/joho/godotenv"
 	"main.go/app/routing"
 	"main.go/database"
@@ -19,6 +21,11 @@ func init() {
 
 func main() {
 	app := fiber.New()
+	app.Use(session.New())
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: []string{"*"},
+		AllowHeaders: []string{"*"},
+	}))
 
 	db := database.DatabaseConnection()
 

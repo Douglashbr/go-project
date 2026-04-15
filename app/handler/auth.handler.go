@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/gofiber/fiber/v3"
+	"main.go/app/helper"
 	"main.go/app/model"
 	"main.go/app/service"
 )
@@ -25,7 +26,7 @@ func (au *AuthHandler) SignIn(c fiber.Ctx) error {
 
 	result, err := au.userService.SignIn(authUser)
 	if err != nil {
-		return c.Status(http.StatusUnauthorized).JSON(map[string]string{"message": err.Error()})
+		return c.Status(http.StatusUnauthorized).JSON(helper.ResponseError(err.Error()))
 	}
 
 	return c.Status(http.StatusOK).JSON(result)

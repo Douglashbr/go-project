@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/gofiber/fiber/v3"
+	"main.go/app/helper"
 	"main.go/app/middleware"
 	"main.go/app/model"
 	"main.go/app/service"
@@ -24,7 +25,7 @@ func NewUserHandler(userService *service.UserService) *UserHandler {
 func (uh *UserHandler) GetUser(c fiber.Ctx) error {
 	users, err := uh.userService.GetAllUsers()
 	if err != nil {
-		return c.Status(http.StatusBadRequest).JSON(map[string]string{"message": err.Error()})
+		return c.Status(http.StatusBadRequest).JSON(helper.ResponseError(err.Error()))
 	}
 
 	userId, ok := c.Locals(middleware.UserKey).(string)
@@ -41,7 +42,7 @@ func (uh *UserHandler) CreateUser(c fiber.Ctx) error {
 	user, err := uh.userService.CreateUser(&createUser)
 	if err != nil {
 		c.Status(http.StatusBadRequest)
-		return c.JSON(map[string]string{"message": err.Error()})
+		return c.JSON(helper.ResponseError(err.Error()))
 	}
 
 	c.Status(http.StatusCreated)
@@ -55,7 +56,7 @@ func (uh *UserHandler) UpdateUser(c fiber.Ctx) error {
 	user, err := uh.userService.UpdateUser(updateUser)
 	if err != nil {
 		c.Status(http.StatusBadRequest)
-		return c.JSON(map[string]string{"message": err.Error()})
+		return c.JSON(helper.ResponseError(err.Error()))
 	}
 
 	return c.Status(http.StatusOK).JSON(user)
