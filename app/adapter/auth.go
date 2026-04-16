@@ -14,15 +14,21 @@ type TokenResponse struct {
 
 type Claims struct {
 	UserID string `json:"userId"`
+	Role   string `json:"role"`
 	jwt.RegisteredClaims
+}
+
+func Roles() []string {
+	return []string{"ADMIN", "USER"}
 }
 
 var mySigningKey = []byte("AllYourBase")
 
-func CreateToken(id string) (*jwt.Token, error) {
+func CreateToken(id string, role string) (*jwt.Token, error) {
 	// Create claims with multiple fields populated
 	claims := Claims{
 		id,
+		role,
 		jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(10 * time.Minute)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -48,13 +54,13 @@ func CreateHash(token *jwt.Token) (string, error) {
 	return ss, nil
 }
 
-func GetUserIdFromToken(token *jwt.Token) string {
+func GetClaimFromToken(token *jwt.Token) Claims {
 	claims, ok := token.Claims.(*Claims)
 	if ok && token.Valid {
-		return claims.UserID
+		return *claims
 	}
 
-	return ""
+	return Claims{}
 }
 
 func IsValidToken(hash string) (*jwt.Token, error) {

@@ -42,6 +42,7 @@ func (ur *UserRepository) Create(userDTO *model.CreateUserDTO) (*model.User, err
 		LastName: userDTO.LastName,
 		Email:    userDTO.Email,
 		Password: userDTO.Password,
+		Role:     userDTO.Role,
 	}
 
 	result := ur.db.Create(&user)

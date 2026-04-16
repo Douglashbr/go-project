@@ -74,7 +74,7 @@ func (us *UserService) SignIn(authUser model.AuthUserDTO) (adapter.TokenResponse
 		return result, errors.New("Incorrect email or password.")
 	}
 
-	token, err := adapter.CreateToken(user.ID.String())
+	token, err := adapter.CreateToken(user.ID.String(), user.Role)
 	if err != nil {
 		return result, err
 	}

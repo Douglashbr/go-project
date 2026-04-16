@@ -27,8 +27,8 @@ func (ur *UserRoutes) Routes(api fiber.Router) {
 	userHandler := handler.NewUserHandler(userService)
 	authHandler := handler.NewAuthHandler(userService)
 
-	api.Get("/", middleware.AuthenticateUser, userHandler.GetUser)
-	api.Post("/", middleware.Validate[model.CreateUserDTO], userHandler.CreateUser)
 	api.Post("/signin", middleware.Validate[model.AuthUserDTO], authHandler.SignIn)
-	api.Put("/", middleware.Validate[model.UpdateUserDTO], middleware.AuthenticateUser, userHandler.UpdateUser)
+	api.Get("/", middleware.AuthenticateUser("USER", "ADMIN"), userHandler.GetUser)
+	api.Post("/", middleware.AuthenticateUser("ADMIN"), middleware.Validate[model.CreateUserDTO], userHandler.CreateUser)
+	api.Put("/", middleware.Validate[model.UpdateUserDTO], middleware.AuthenticateUser("ADMIN"), userHandler.UpdateUser)
 }

@@ -13,6 +13,7 @@ type User struct {
 	Name      string    `json:"name"`
 	LastName  string    `json:"lastName"`
 	Email     string    `json:"email"`
+	Role      string    `json:"role"`
 	Password  string    `json:"-"`
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -31,6 +32,7 @@ type CreateUserDTO struct {
 	LastName string `json:"lastName" validate:"required"`
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required"`
+	Role     string `json:"role" validate:"oneof=ADMIN USER"`
 }
 
 type AuthUserDTO struct {
@@ -43,4 +45,5 @@ type UpdateUserDTO struct {
 	Name     string `json:"name"`
 	LastName string `json:"lastName"`
 	Email    string `json:"email"`
+	Role     string `json:"role" validate:"oneof=ADMIN USER"`
 }
