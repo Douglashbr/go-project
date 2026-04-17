@@ -21,7 +21,7 @@ func AuthenticateUser(roles ...string) func(fiber.Ctx) error {
 
 		token, err := adapter.IsValidToken(hash)
 		if err != nil {
-			return c.Status(http.StatusUnauthorized).JSON(map[string]string{"message": err.Error()})
+			return c.Status(http.StatusUnauthorized).JSON(helper.ResponseError(err.Error()))
 		}
 
 		claim := adapter.GetClaimFromToken(token)
