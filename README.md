@@ -1,6 +1,6 @@
 # go-base
 
-A Go API built with Fiber, GORM, PostgreSQL, JWT authentication, and request validation.
+A Go API built with Fiber, GORM, PostgreSQL, JWT authentication, request validation, and RBAC (role-based access control).
 
 ## Requirements
 
@@ -71,14 +71,16 @@ air
 
 The project follows a layered structure:
 
-- `main.go` initializes the app, loads environment variables, connects to the database, runs migrations, and registers routes.
+- `main.go` initializes the app, loads environment variables, configures session and CORS middleware, connects to the database, runs migrations, and registers routes.
 - `app/adapter` contains integrations and helpers for external concerns such as JWT token creation and validation.
 - `app/handler` contains HTTP handlers that receive requests and return responses.
-- `app/middleware` contains request middleware for authentication and validation.
+- `app/middleware` contains request middleware for authentication/authorization (RBAC) and validation.
 - `app/model` contains domain models and DTOs used by the application.
 - `app/repository` contains database access logic using GORM.
 - `app/service` contains business rules and application logic.
 - `app/routing` wires handlers, middleware, and dependencies into API routes.
+- `app/helper` contains shared helper functions such as standardized error responses.
+- `app/error` currently mirrors helper error response behavior.
 - `database` contains database connection setup and migration execution.
 - `tmp` is used as the build output directory for generated binaries.
 
@@ -97,6 +99,46 @@ A typical request goes through these layers:
 
 Current routes are registered under `/api/user`:
 
-- `GET /api/user/` - list users, protected by JWT authentication
-- `POST /api/user/` - create a user
 - `POST /api/user/signin` - authenticate a user and return a token
+- `GET /api/user/` - list users, requires `USER` or `ADMIN` role
+- `POST /api/user/` - create a user, requires `ADMIN` role
+- `PUT /api/user/` - update a user, requires `ADMIN` role
+
+## RBAC
+
+Authorization is handled with JWT + roles (`ADMIN`, `USER`) through `AuthenticateUser(roles ...string)` middleware. Routes define which roles are allowed.
+
+## Request payloads
+
+### Create user (`POST /api/user/`)
+
+```json
+{
+  "name": "John",
+  "lastName": "Doe",
+  "email": "john@example.com",
+  "password": "strongpass",
+  "role": "USER"
+}
+```
+
+### Sign in (`POST /api/user/signin`)
+
+```json
+{
+  "email": "john@example.com",
+  "password": "strongpass"
+}
+```
+
+### Update user (`PUT /api/user/`)
+
+```json
+{
+  "id": "user-uuid",
+  "name": "John",
+  "lastName": "Updated",
+  "email": "john.updated@example.com",
+  "role": "ADMIN"
+}
+```
